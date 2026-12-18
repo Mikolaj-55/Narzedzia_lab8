@@ -16,11 +16,28 @@ from src.models import (
 
 
 class Manager:
-    """Manager class responsible for loading data and providing methods
-    to manage apartments, tenants, transfers, bills, and apartment events.
+    """Manager class responsible for loading data and providing methods to manage apartments, tenants, transfers, bills, and apartment events.
+
+    Example:
+    -------
+        >>> manager = Manager(parameters)
+        >>> manager.load_additional_data()
+        >>> manager.get_annual_balance(year=2024)
+
     """
 
     def __init__(self, parameters: Parameters):
+        """Initialize the Manager with given parameters and load initial data.
+
+        Args:
+        ----
+            parameters (Parameters): Configuration parameters containing file paths and limits.
+
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+
+        """
         self.parameters = parameters
 
         self.apartments = {}
@@ -33,11 +50,12 @@ class Manager:
         self.load_data()
 
     def load_data(self):
-        """Initialize the Manager with given parameters and load initial data.
+        """Load data from JSON files specified in the parameters.
 
-        Args:
-        ----
-            parameters (Parameters): Configuration parameters containing file paths and limits.
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.load_data()
 
         """
         self.apartments = Apartment.from_json_file(self.parameters.apartments_json_path)
@@ -49,7 +67,14 @@ class Manager:
         )
 
     def load_additional_data(self):
-        """Load additional data such as apartment events from JSON files."""
+        """Load additional data such as apartment events from JSON files.
+
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.load_additional_data()
+
+        """
         self.apartment_events = ApartmentEvent.from_json_file(
             self.parameters.apartment_events_json_path,
         )
@@ -74,6 +99,11 @@ class Manager:
         ------
             ValueError: If the apartment key does not exist.
 
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.generate_apartment_events_report("apart-polanka", only_unsolved=False)
+
         """
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
@@ -87,9 +117,15 @@ class Manager:
     def check_tenants_apartment_keys(self) -> bool:
         """Check if all tenants have valid apartment keys that exist in the apartments data.
 
-        Returns
+        Returns:
         -------
             bool: True if all tenants are assigned to existing apartments, False otherwise.
+
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.check_tenants_apartment_keys()
+
 
         """
         for tenant in self.tenants.values():
@@ -107,6 +143,11 @@ class Manager:
         Returns:
         -------
             Apartment | None: The Apartment object if found, otherwise None.
+
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.get_apartment("apart-polanka")
 
         """
         return self.apartments.get(apartment_key, None)
@@ -132,6 +173,11 @@ class Manager:
         Raises:
         ------
             ValueError: If the month is not between 1 and 12.
+
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.get_apartment_costs("apart-polanka", year=2025, month=1)
 
         """
         if month is not None and (month < 1 or month > 12):
@@ -170,6 +216,11 @@ class Manager:
         ------
             ValueError: If the month is not between 1 and 12.
 
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.get_settlement("apart-polanka", year=2025, month=1)
+
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -204,6 +255,12 @@ class Manager:
         Raises:
         ------
             ValueError: If the settlement month is not between 1 and 12.
+
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> settlement = manager.get_settlement("apart-polanka", year=2025, month=1)
+            >>> manager.create_tenants_settlements(settlement)
 
         """
         if apartment_settlement.month < 1 or apartment_settlement.month > 12:
@@ -247,6 +304,11 @@ class Manager:
         ------
             ValueError: If the month is not between 1 and 12.
 
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.get_debtors("apart-polanka", year=2025, month=1)
+
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -285,6 +347,11 @@ class Manager:
         -------
             float: The calculated tax amount rounded to the nearest whole number.
 
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.calculate_tax(year=2025, month=1, tax_rate=0.085)
+
         """
         total_income = sum(
             transfer.amount_pln
@@ -296,9 +363,14 @@ class Manager:
     def check_deposits(self) -> float:
         """Check if the total deposits from tenants cover the total due amounts.
 
-        Returns
+        Returns:
         -------
             float: The difference between total deposits paid and total deposits required.
+
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.check_deposits()
 
         """
         total_deposits = 0.0
@@ -324,6 +396,11 @@ class Manager:
         Returns:
         -------
             float: The annual balance.
+
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.get_annual_balance(year=2025)
 
         """
         total_income = sum(
@@ -353,6 +430,11 @@ class Manager:
         ------
             ValueError: If the month is not between 1 and 12 or the apartment key does not exist.
 
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.has_any_bills("apart-polanka", year=2025, month=1)
+
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -369,9 +451,14 @@ class Manager:
     def check_transfers_amount_range(self) -> bool:
         """Check if all transfers have amounts within the specified range in parameters.
 
-        Returns
+        Returns:
         -------
             bool: True if all transfers fall within allowed limits, False otherwise.
+
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.check_transfers_amount_range()
 
         """
         for transfer in self.transfers:
@@ -393,6 +480,11 @@ class Manager:
         -------
             bool: True if the tenant is on the blacklist, False otherwise.
 
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.check_tenant_blacklist("Jan Nowak")
+
         """
         return any(
             entry for entry in self.tenants_blacklist if entry.tenant == tenant_name
@@ -401,9 +493,14 @@ class Manager:
     def check_transfers_tenant(self) -> bool:
         """Check if all transfers are associated with valid tenants and their agreement dates.
 
-        Returns
+        Returns:
         -------
             bool: True if all transfers belong to existing tenants within their agreement years, False otherwise.
+
+        Example:
+        -------
+            >>> manager = Manager(parameters)
+            >>> manager.check_transfers_tenant()
 
         """
         for transfer in self.transfers:
